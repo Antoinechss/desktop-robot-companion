@@ -1,13 +1,8 @@
-# --- Body detection model (kept as a fallback, not used by track_and_pan)
-MODEL = "/usr/share/imx500-models/imx500_network_ssd_mobilenetv2_fpnlite_320x320_pp.rpk"
-CONFIDENCE_THRESHOLD = 0.5   # min detection confidence
-PERSON_CLASS = 0             # COCO class id for "person"
-
 # --- Pose model (face position: nose, eyes as fallback)
 POSE_MODEL = "/usr/share/imx500-models/imx500_network_higherhrnet_coco.rpk"
 POSE_SIZE_H_W = (480, 640)   # keypoint space (height, width) used by the parser
-POSE_THRESHOLD = 0.3         # per-person confidence
-KP_THRESHOLD = 0.3           # per-keypoint confidence
+POSE_THRESHOLD = 0.3         # parser detection threshold (person scores ~0.16 still pass: not a real cut)
+KP_THRESHOLD = 0.3           # per-keypoint confidence (the filter that actually matters)
 
 # --- Serial link to the Pico
 SERIAL_LINK = "/dev/ttyACM0"
