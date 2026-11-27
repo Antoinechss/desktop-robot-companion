@@ -11,11 +11,10 @@ PAN_PIN = 14
 # --- Servo
 SERVO_FREQ = 50
 EASE = 0.15 # fraction of remaining distance to target covered every 10ms 
-HALF_FOV = 33       # camera horizontal half-angle
-# Pan
+# Pan (bigger angle = left). If you change these, update PAN_LEFT_DEG / PAN_RIGHT_DEG in pi/config.py
 PAN_CENTER = 115
-PAN_MIN = 50
-PAN_MAX = 155
+PAN_MIN = 50   # right limit
+PAN_MAX = 155  # left limit
 
 # --- Timings 
 BLINK_DURATION = 150

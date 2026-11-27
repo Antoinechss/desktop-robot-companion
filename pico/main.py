@@ -20,7 +20,6 @@ from config import (
     GAZE_RANGE,
     GAZE_MIN,
     GAZE_MAX,
-    HALF_FOV,
     PAN_CENTER, 
     PAN_MIN, 
     PAN_MAX, 
@@ -58,9 +57,11 @@ poll.register(sys.stdin, select.POLLIN)  # Data available for reading
 
 def parse_order(line):
     """
-    Checks line format, parses content and orders
-    Converts cx_scaled position into angle for the servo
-    Fetches emotion for face orders
+    Checks line format, parses content and orders.
+    Protocol (one command per line):
+      look <deg>   head offset from centre in degrees (positive = right), a face is here
+      home         recentre the head, face mode unchanged
+      emo <name>   show an emotion ("sleeping" puts the robot to sleep)
     """
     line_items = line.strip().split()
 
@@ -72,13 +73,16 @@ def parse_order(line):
     # --- Pan Servo order
     if cmd == "look":
         try:
-            cx_scaled = float(line_items[1])  # Read the scaled detection x
-            cx_scaled = max(-1, min(1, cx_scaled))  # clamp between [-1, 1]
-            pan_angle = PAN_CENTER - HALF_FOV * cx_scaled 
+            head_deg = float(line_items[1])  # degrees from centre, positive = right
+            pan_angle = PAN_CENTER - head_deg  # bigger angle = left; clamped by the caller
 
             return ("look", pan_angle)
         except (ValueError, IndexError):
             return None
+
+    # --- Recentre order (no mode change)
+    elif cmd == "home":
+        return ("home", PAN_CENTER)
 
     # --- Face order
     elif cmd == "emo":
@@ -136,13 +140,19 @@ while True:
                 gaze_dx = 0
                 old_rects = redraw(old_rects)
 
+            elif cmd == "home":
+                pan_target = value
+
             elif cmd == "emo":
                 blinking = False
                 emotion = str(value)
-                old_rects = redraw(old_rects)
-                if mode == "sleeping": 
+                if emotion == "sleeping":  # go to sleep: no blinks, no glances
+                    mode = "sleeping"
+                    gaze_dx = 0
+                elif mode == "sleeping":  # any other emotion wakes it up
                     mode = "idle"
                     idle_since = now
+                old_rects = redraw(old_rects)
 
     # --- Tracking -> Idle
     if mode == "tracking" and time.ticks_diff(now, last_look) >= IDLE_AFTER:
